@@ -21,7 +21,7 @@ const localBindingConfig = {
         {
           binding: d1,
           database_name: "onyx-agency-db",
-          // No database_id: Wrangler creates the D1 database on first deploy.
+          database_id: "43a37ece-7f3a-44c5-b52b-b626cc299ff5",
           // Path is relative to the built config in dist/server.
           migrations_dir: "../../drizzle",
         },

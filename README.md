@@ -22,7 +22,7 @@ The site deploys to Cloudflare Workers from this repository using Workers Builds
 
 1. In the Cloudflare dashboard, go to Workers & Pages, choose Create, then Import a repository, and pick this repository.
 2. Set the project name to `onyx-agency`, the build command to `npm run build` and the deploy command to `npm run deploy`.
-3. Deploy. The first deploy creates the `onyx-agency-db` D1 database and applies the SQL files in `drizzle`. Every push to `main` redeploys.
+3. Deploy. The deploy command applies the SQL files in `drizzle` to the `onyx-agency-db` D1 database (its ID is set in `vite.config.ts`). Every push to `main` redeploys.
 4. Set `origin` in `content/brand.ts` to the live address (the workers.dev URL or your own domain).
 
 ### Owner area (/manage)
