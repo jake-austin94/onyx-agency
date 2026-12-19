@@ -1,6 +1,6 @@
 import handler from "vinext/server/fetch-handler";
 import { runWithConnectorBinding } from "../lib/connector-context";
-import { withVerifiedIdentity } from "../lib/access-auth";
+import { ownerPasswordChallenge, withVerifiedIdentity } from "../lib/access-auth";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 
 const worker = {
@@ -26,6 +26,10 @@ const worker = {
     }
     // Local dev keeps the Sites mock sign-in; deployed builds only trust
     // identities verified from a Cloudflare Access token.
+    if (!import.meta.env.DEV) {
+      const challenge = await ownerPasswordChallenge(request, env);
+      if (challenge) return challenge;
+    }
     const trusted = import.meta.env.DEV ? request : await withVerifiedIdentity(request, env);
     return runWithConnectorBinding(binding, () => handler.fetch(trusted, env, ctx));
   },

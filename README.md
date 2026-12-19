@@ -27,7 +27,9 @@ The site deploys to Cloudflare Workers from this repository using Workers Builds
 
 ### Owner area (/manage)
 
-The owner area uses Cloudflare Access (Zero Trust, free for small teams) for sign-in. The worker ignores any identity headers sent by visitors and only trusts identities from a verified Access token.
+The owner area is protected by a password. On the Worker, under Settings, Variables and Secrets, set the secret `MANAGE_PASSWORD` and the secret `SITE_MANAGER` (the owner's email). Opening /manage then asks for a username (anything) and that password. Change the secret to change the password.
+
+Alternatively, the owner area can use Cloudflare Access (Zero Trust, free for small teams) for sign-in. The worker ignores any identity headers sent by visitors and only trusts identities from a verified Access token.
 
 1. In Zero Trust, add a self-hosted Access application for the site's domain with the paths `manage` and `api/manage`, and a policy that allows only the owner's email.
 2. Copy the application's Audience (AUD) tag and your team domain (for example `yourteam.cloudflareaccess.com`).
