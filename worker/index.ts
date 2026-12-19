@@ -1,9 +1,10 @@
 import handler from "vinext/server/fetch-handler";
 import { runWithConnectorBinding } from "../lib/connector-context";
+import { withVerifiedIdentity } from "../lib/access-auth";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 
 const worker = {
-  fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
+  async fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
     let binding = ctx.props?.CONNECTORS;
     // Local preview emulates the same request-scoped capability. This branch and
     // the auxiliary service binding are absent from production builds.
@@ -23,7 +24,10 @@ const worker = {
         },
       };
     }
-    return runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx));
+    // Local dev keeps the Sites mock sign-in; deployed builds only trust
+    // identities verified from a Cloudflare Access token.
+    const trusted = import.meta.env.DEV ? request : await withVerifiedIdentity(request, env);
+    return runWithConnectorBinding(binding, () => handler.fetch(trusted, env, ctx));
   },
 };
 

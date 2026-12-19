@@ -49,8 +49,9 @@ export async function requireChatGPTUser(
 }
 
 export function chatGPTSignInPath(returnTo: string): string {
-  const safeReturnTo = safeRelativeReturnPath(returnTo);
-  return `${SIGN_IN_PATH}?return_to=${encodeURIComponent(safeReturnTo)}`;
+  // On Cloudflare, the protected page itself sends visitors through the
+  // Cloudflare Access sign-in, so the link just reloads that page.
+  return safeRelativeReturnPath(returnTo);
 }
 
 export function chatGPTSignOutPath(returnTo = "/"): string {

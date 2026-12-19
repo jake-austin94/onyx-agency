@@ -16,6 +16,25 @@ The site accepts discovery call requests, including optional UK time preferences
 
 The owner section checks the authenticated Sites user on the server against SITE_MANAGER, a private environment variable. This is separate from visitor contact information. The owner name and email are never rendered on the marketing pages. Retain Sites authentication. Before migrating to a different host, replace its identity mechanism with a trusted, server-verified identity and prevent direct access through untrusted request headers.
 
+## Hosting on Cloudflare
+
+The site deploys to Cloudflare Workers from this repository using Workers Builds.
+
+1. In the Cloudflare dashboard, go to Workers & Pages, choose Create, then Import a repository, and pick this repository.
+2. Set the project name to `onyx-agency`, the build command to `npm run build` and the deploy command to `npm run deploy`.
+3. Deploy. The first deploy creates the `onyx-agency-db` D1 database and applies the SQL files in `drizzle`. Every push to `main` redeploys.
+4. Set `origin` in `content/brand.ts` to the live address (the workers.dev URL or your own domain).
+
+### Owner area (/manage)
+
+The owner area uses Cloudflare Access (Zero Trust, free for small teams) for sign-in. The worker ignores any identity headers sent by visitors and only trusts identities from a verified Access token.
+
+1. In Zero Trust, add a self-hosted Access application for the site's domain with the paths `manage` and `api/manage`, and a policy that allows only the owner's email.
+2. Copy the application's Audience (AUD) tag and your team domain (for example `yourteam.cloudflareaccess.com`).
+3. On the Worker, under Settings, Variables and Secrets, add `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` and `SITE_MANAGER` (the owner's email).
+
+Without these settings, the public site and enquiry form still work and the owner area stays locked.
+
 ## Development
 
 Use Node 22.13+ with the package lock. Run npm ci, npm run build, then apply each SQL file in drizzle in order to an empty local database. For each unapplied file run

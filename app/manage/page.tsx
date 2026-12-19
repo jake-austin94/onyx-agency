@@ -22,7 +22,7 @@ export default async function Manage() {
                 target="_top"
                 href={chatGPTSignInPath("/manage")}
               >
-                Sign in with ChatGPT
+                Sign in
               </a>
             ) : (
               <p>Only the configured site owner can review enquiries.</p>
